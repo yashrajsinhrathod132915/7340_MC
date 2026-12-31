@@ -1,0 +1,83 @@
+package com.yr.alarm;
+
+import android.app.Notification;
+import android.app.NotificationManager;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.widget.Toast;
+
+public class AlarmNotification extends BroadcastReceiver {
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        Toast.makeText(context, "Hello", Toast.LENGTH_SHORT).show();
+        NotificationManager manager = (NotificationManager) context.getSystemService(context.NOTIFICATION_SERVICE);
+        Notification.Builder builder = new Notification.Builder(context);
+
+        builder.setContentTitle("Application Title")
+                .setContentText("ApplicationText")
+                .setSmallIcon(R.drawable.ic_launcher_background)
+                .setAutoCancel(true);
+        manager.notify(1, builder.build());
+    }
+}
+
+
+
+package com.yr.alarm;
+
+import static android.app.PendingIntent.FLAG_IMMUTABLE;
+
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.content.Intent;
+import android.os.Bundle;
+import android.widget.Button;
+
+import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+
+public class MainActivity extends AppCompatActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
+        setContentView(R.layout.activity_main);
+
+        Button btn = findViewById(R.id.b_alarm);
+
+        btn.setOnClickListener(v-> {
+            AlarmManager manager = (AlarmManager) getSystemService(ALARM_SERVICE);
+            Intent intent = new Intent(MainActivity.this,AlarmNotification.class);
+            PendingIntent pendingIntent= PendingIntent.getBroadcast(MainActivity.this,
+                    0,
+                    intent,FLAG_IMMUTABLE);
+            manager.set(AlarmManager.RTC_WAKEUP,3000,pendingIntent);
+        });
+    }
+}
+
+
+
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:gravity="center"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".MainActivity">
+
+    <Button
+        android:id="@+id/b_alarm"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Alarm Execute"
+        tools:layout_editor_absoluteX="157dp"
+        tools:layout_editor_absoluteY="329dp" />
+</LinearLayout>
